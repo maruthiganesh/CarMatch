@@ -63,6 +63,21 @@ npm start
 
 App runs at **http://localhost:4200**.
 
+## Deploy API to Render (Docker)
+
+1. Push the repo to GitHub
+2. In Render: **New → Web Service** → connect repo
+3. Settings:
+   - **Root Directory:** `backend/CarRecommendations.Api`
+   - **Runtime:** Docker
+   - **Instance type:** Free (or paid)
+4. Render auto-detects the `Dockerfile` and deploys
+5. After deploy, test: `GET https://<your-service>.onrender.com/api/cars`
+
+CORS already allows `https://carmatch-02072026.netlify.app`. Update `car-ui` API URL to your Render URL when ready.
+
+**Note:** SQLite on Render uses ephemeral disk — the DB re-seeds on each redeploy (handled automatically on startup).
+
 ### Quick Test
 
 1. Open http://localhost:4200

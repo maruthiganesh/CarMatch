@@ -1,0 +1,10 @@
+bin/
+obj/
+Data/*.db
+Data/*.db-*
+*.user
+*.suo
+.vs/
+.vscode/
+*.http
+Properties/launchSettings.json

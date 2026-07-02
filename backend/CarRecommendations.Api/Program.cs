@@ -17,8 +17,11 @@ builder.Services.AddScoped<IRecommendationService, RecommendationService>();
 
 builder.Services.AddCors(options =>
 {
+    var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+        ?? ["http://localhost:4200"];
+
     options.AddPolicy("Frontend", policy =>
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod());
 });
@@ -28,6 +31,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    EnsureSqliteDirectory(app.Configuration.GetConnectionString("DefaultConnection"));
     db.Database.EnsureCreated();
     SeedData.Seed(db);
 }
@@ -42,3 +46,16 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+static void EnsureSqliteDirectory(string? connectionString)
+{
+    if (string.IsNullOrWhiteSpace(connectionString)) return;
+
+    const string prefix = "Data Source=";
+    if (!connectionString.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return;
+
+    var dbPath = connectionString[prefix.Length..].Trim();
+    var directory = Path.GetDirectoryName(dbPath);
+    if (!string.IsNullOrEmpty(directory))
+        Directory.CreateDirectory(directory);
+}
