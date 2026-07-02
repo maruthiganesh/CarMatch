@@ -1,0 +1,10 @@
+# Use this if Netlify base directory is the repo root (not car-ui/)
+[build]
+  base = "car-ui"
+  command = "npm run build"
+  publish = "car-ui/dist/car-ui/browser"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
