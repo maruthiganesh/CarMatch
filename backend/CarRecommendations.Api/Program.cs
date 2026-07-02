@@ -51,11 +51,21 @@ static void EnsureSqliteDirectory(string? connectionString)
 {
     if (string.IsNullOrWhiteSpace(connectionString)) return;
 
-    const string prefix = "Data Source=";
-    if (!connectionString.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return;
+    var dbPath = ExtractSqlitePath(connectionString);
+    if (string.IsNullOrEmpty(dbPath)) return;
 
-    var dbPath = connectionString[prefix.Length..].Trim();
     var directory = Path.GetDirectoryName(dbPath);
     if (!string.IsNullOrEmpty(directory))
         Directory.CreateDirectory(directory);
+}
+
+static string? ExtractSqlitePath(string connectionString)
+{
+    foreach (var prefix in new[] { "Data Source=", "DataSource=", "Filename=" })
+    {
+        if (connectionString.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            return connectionString[prefix.Length..].Trim().Trim('"');
+    }
+
+    return null;
 }

@@ -18,7 +18,6 @@ RUN mkdir -p /app/data
 COPY --from=build /app/publish .
 
 ENV ASPNETCORE_ENVIRONMENT=Production
-ENV ConnectionStrings__DefaultConnection=Data Source=/app/data/carrecs.db
 
 EXPOSE 8080
 
